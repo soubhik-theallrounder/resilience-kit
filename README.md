@@ -1,17 +1,17 @@
 # resilience-kit
 
-Tiny, dependency-free Python building blocks for calling unreliable things (APIs, LLM endpoints, queues):
+A small Python helper for the times when the thing you are calling (an API, an LLM endpoint, a queue) fails or is slow. No dependencies.
 
-| Piece | What it does |
-|---|---|
-| `retry` | Exponential backoff with full jitter, selectable exception types |
-| `CircuitBreaker` | closed → open → half-open state machine with a recovery timeout |
-| `TokenBucket` | Non-blocking rate limiter |
+What is in it:
 
-All time sources (`sleep`, `clock`, `rng`) are injectable, so the tests are instant and deterministic.
+- `retry`: tries again after a failure, waiting a bit longer each time, with some randomness so many callers don't all retry together.
+- `CircuitBreaker`: stops calling a service that keeps failing, then tries it again after a cool-off period.
+- `TokenBucket`: keeps you under a calls-per-second limit without blocking.
+
+Sleep, clock and random are passed in, so the tests run instantly and give the same result every time.
 
 ```python
-from resilience_kit import retry, CircuitBreaker, TokenBucket
+from resilience_kit import retry, CircuitBreaker
 
 @retry(attempts=4, base_delay=0.2)
 def call_model():
